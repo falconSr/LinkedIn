@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgenticOps: Managing the Autonomous Enterprise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 50vh;
+            max-height: 500px;
+            min-height: 350px;
+            padding: 1rem;
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        @media (max-width: 768px) {
+            .chart-container { height: 40vh; min-height: 300px; }
+        }
+        .nav-link.active { border-bottom: 2px solid #2563eb; color: #1e40af; font-weight: 600; }
+        .interactive-node { transition: all 0.2s ease-in-out; cursor: pointer; }
+        .interactive-node:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .interactive-node.selected { border-color: #2563eb; background-color: #eff6ff; }
+        .blinking-cursor::after { content: '|'; animation: blink 1s step-end infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- Chosen Palette: Warm Neutrals with True Blue and Emerald Accents -->
+    <!-- Application Structure Plan: The SPA is structured as a linear narrative suitable for a conference presentation, divided into logical sections: Header/Nav, Hero (Introduction), The "Why" (Market Need & Evolution), The "What & How" (Architecture Diagram & Component Breakdown), and The Demo (Interactive Simulation). This linear flow with deep-dive interactive elements ensures the audience can follow the high-level story while allowing exploration of technical depths without leaving the page. The dashboard-like architectural explorer prevents overwhelming the user with text. -->
+    <!-- Visualization & Content Choices: 1. Evolution Line Chart: Shows trajectory from MLOps to AgenticOps to justify the "Why". Chart.js used for dynamic rendering. 2. Radar Chart: Compares LLMOps vs AgenticOps capabilities to highlight functional gaps. 3. Interactive CSS Grid Diagram: Replaces static SVG architectures. Users click nodes to fetch specific implementation details ("How"), improving engagement. 4. JS-driven Terminal Simulator: Fulfills the "Demo" requirement by visually representing non-deterministic agent loops, crucial for understanding AgenticOps requirements. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md border-b border-stone-200 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <div class="w-8 h-8 rounded bg-blue-600 text-white flex items-center justify-center font-bold text-xl">A</div>
+                    <span class="font-bold text-xl tracking-tight text-stone-900">AgenticOps</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="scrollToSection('hero')" class="nav-link active text-stone-500 hover:text-stone-900 px-1 py-5 text-sm font-medium">Overview</button>
+                    <button onclick="scrollToSection('why')" class="nav-link text-stone-500 hover:text-stone-900 px-1 py-5 text-sm font-medium">The 'Why'</button>
+                    <button onclick="scrollToSection('architecture')" class="nav-link text-stone-500 hover:text-stone-900 px-1 py-5 text-sm font-medium">Architecture</button>
+                    <button onclick="scrollToSection('demo')" class="nav-link text-stone-500 hover:text-stone-900 px-1 py-5 text-sm font-medium">Live Demo</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-16">
+        <section id="hero" class="relative bg-white border-b border-stone-200 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-32 flex flex-col md:flex-row items-center">
+                <div class="md:w-3/5 pr-8 z-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-semibold uppercase tracking-wider mb-6">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                        intratcive Reasearch Report for AgenticOps 🤖
+                    </div>
+                    <h1 class="text-5xl md:text-6xl font-extrabold tracking-tight text-stone-900 mb-6 leading-tight">
+                        From Static Prompts to <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Autonomous Execution</span>
+                    </h1>
+                    <p class="text-xl text-stone-600 mb-10 leading-relaxed max-w-2xl">
+                        Large Language Models talk. Agents act. AgenticOps is the emerging engineering discipline required to deploy, monitor, and govern complex, non-deterministic AI agents in production environments safely and efficiently.
+                    </p>
+                    <div class="flex gap-4">
+                        <button onclick="scrollToSection('demo')" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors shadow-lg shadow-blue-200">
+                            Run Agent Simulation
+                        </button>
+                        <button onclick="scrollToSection('architecture')" class="bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold py-3 px-6 rounded-lg transition-colors border border-stone-200">
+                            Explore Architecture
+                        </button>
+                    </div>
+                </div>
+                <div class="md:w-2/5 mt-16 md:mt-0 relative">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-blue-100 to-stone-50 rounded-full blur-3xl opacity-70"></div>
+                    <div class="relative bg-white p-6 rounded-2xl shadow-xl border border-stone-100 grid grid-cols-2 gap-4 text-center">
+                        <div class="p-4 bg-stone-50 rounded-xl">
+                            <div class="text-3xl mb-2">⚙️</div>
+                            <div class="font-bold text-2xl text-stone-900">LLMOps</div>
+                            <div class="text-sm text-stone-500 mt-1">Single Turn</div>
+                            <div class="text-xs text-stone-400 mt-1 border-t pt-2 mt-2">Predictable Latency</div>
+                        </div>
+                        <div class="p-4 bg-blue-50 border border-blue-100 rounded-xl transform scale-105 shadow-md">
+                            <div class="text-3xl mb-2">🧠</div>
+                            <div class="font-bold text-2xl text-blue-900">AgenticOps</div>
+                            <div class="text-sm text-blue-700 mt-1">Multi-Step Loops</div>
+                            <div class="text-xs text-blue-600 mt-1 border-t border-blue-200 pt-2 mt-2">Dynamic Tool Usage</div>
+                        </div>
+                        <div class="col-span-2 text-left p-4 bg-stone-900 text-stone-100 rounded-xl font-mono text-sm shadow-inner mt-2">
+                            <div class="text-stone-400 mb-1">// Traditional flow</div>
+                            <div class="mb-3"><span class="text-pink-400">User</span> -> <span class="text-blue-400">LLM</span> -> <span class="text-emerald-400">Response</span></div>
+                            <div class="text-stone-400 mb-1">// Agentic flow</div>
+                            <div><span class="text-pink-400">User</span> -> <span class="text-blue-400">Agent</span> <span class="text-yellow-400">⟲ [Plan -> Tool -> Memory]</span> -> <span class="text-emerald-400">Action</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="why" class="py-24 bg-stone-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-16">
+                    <h2 class="text-3xl font-bold text-stone-900 mb-4">Why AgenticOps? The Paradigm Shift</h2>
+                    <p class="text-lg text-stone-600 max-w-3xl">As enterprises move from chat interfaces to autonomous digital workers, the infrastructure must evolve. Traditional operations fail when models start taking actions in external systems.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
+                    <div class="chart-container">
+                        <canvas id="complexityChart"></canvas>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-4">The Complexity Explosion</h3>
+                        <p class="text-stone-600 mb-6">Traditional LLMOps measures simple metrics: tokens, latency, and single-prompt quality. Agentic workflows introduce non-deterministic loops. An agent might take 2 steps or 20 steps to complete a task, interacting with multiple APIs along the way.</p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="flex-shrink-0 h-6 w-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm mr-3">1</span>
+                                <div><strong class="text-stone-900">Infinite Latency Variance:</strong> Standard timeouts fail when an agent needs to pause, query a database, read a 50-page PDF, and then respond.</div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="flex-shrink-0 h-6 w-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm mr-3">2</span>
+                                <div><strong class="text-stone-900">Tool Failure Cascades:</strong> If an API is down, a static LLM fails. An Agent must gracefully catch the error, re-plan, and try an alternative tool.</div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="flex-shrink-0 h-6 w-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm mr-3">3</span>
+                                <div><strong class="text-stone-900">Cost Unpredictability:</strong> A single user request might trigger 50 recursive LLM calls behind the scenes. Budgets require strict agentic guardrails.</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div class="order-2 lg:order-1">
+                        <h3 class="text-2xl font-semibold mb-4">LLMOps vs. AgenticOps Framework</h3>
+                        <p class="text-stone-600 mb-6">The transition requires new layers of infrastructure. Notice the massive shift toward runtime tracing, state management, and strict access controls.</p>
+                        <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                            <div class="flex justify-between items-center border-b pb-3 mb-3">
+                                <span class="font-semibold text-stone-700">Core Capability</span>
+                                <span class="text-stone-400 text-sm">Shift</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span>Tracing</span>
+                                    <span class="text-blue-600 font-medium text-sm bg-blue-50 px-2 py-1 rounded">Prompt -> Multi-Agent DAGs</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span>Memory</span>
+                                    <span class="text-blue-600 font-medium text-sm bg-blue-50 px-2 py-1 rounded">Stateless -> Long-term Vector DB</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span>Security</span>
+                                    <span class="text-blue-600 font-medium text-sm bg-blue-50 px-2 py-1 rounded">Injection filtering -> RBAC for APIs</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container order-1 lg:order-2">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="architecture" class="py-24 bg-white border-y border-stone-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl font-bold text-stone-900 mb-4">The AgenticOps Architecture (How It Works)</h2>
+                    <p class="text-lg text-stone-600 max-w-2xl mx-auto">Interact with the reference architecture below to understand the components required to put autonomous agents into production safely.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 space-y-4 relative p-6 bg-stone-50 rounded-2xl border border-stone-200">
+                        
+                        <div class="absolute -left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-400 uppercase tracking-widest" style="writing-mode: vertical-rl;">
+                            Stack Layers
+                        </div>
+
+                        <div class="border border-indigo-200 bg-indigo-50/50 rounded-xl p-4">
+                            <h4 class="text-xs font-bold text-indigo-800 uppercase tracking-wider mb-3">1. Agent Orchestration Layer</h4>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <div onclick="updateArchDetails('router')" id="node-router" class="interactive-node selected border-2 border-blue-500 bg-white p-3 rounded-lg text-center shadow-sm">
+                                    <div class="text-xl mb-1">🔀</div>
+                                    <div class="text-sm font-semibold text-stone-800">Semantic Router</div>
+                                </div>
+                                <div onclick="updateArchDetails('planner')" id="node-planner" class="interactive-node border border-stone-200 bg-white p-3 rounded-lg text-center shadow-sm">
+                                    <div class="text-xl mb-1">📋</div>
+                                    <div class="text-sm font-semibold text-stone-800">Task Planner</div>
+                                </div>
+                                <div onclick="updateArchDetails('multiagent')" id="node-multiagent" class="interactive-node border border-stone-200 bg-white p-3 rounded-lg text-center shadow-sm">
+                                    <div class="text-xl mb-1">👥</div>
+                                    <div class="text-sm font-semibold text-stone-800">Multi-Agent Swarm</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border border-blue-200 bg-blue-50/50 rounded-xl p-4 relative">
+                            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-white px-2 text-stone-400 text-sm">↕️ Communication Bus</div>
+                            <h4 class="text-xs font-bold text-blue-800 uppercase tracking-wider mb-3">2. AgenticOps Control Plane</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div onclick="updateArchDetails('toolreg')" id="node-toolreg" class="interactive-node border border-stone-200 bg-white p-3 rounded-lg shadow-sm flex items-center gap-3">
+                                    <div class="text-2xl bg-stone-100 p-2 rounded">🛠️</div>
+                                    <div class="text-left">
+                                        <div class="text-sm font-semibold text-stone-800">Tool Registry</div>
+                                        <div class="text-xs text-stone-500">API Access & Quotas</div>
+                                    </div>
+                                </div>
+                                <div onclick="updateArchDetails('memory')" id="node-memory" class="interactive-node border border-stone-200 bg-white p-3 rounded-lg shadow-sm flex items-center gap-3">
+                                    <div class="text-2xl bg-stone-100 p-2 rounded">💾</div>
+                                    <div class="text-left">
+                                        <div class="text-sm font-semibold text-stone-800">State & Memory</div>
+                                        <div class="text-xs text-stone-500">Short/Long Term Context</div>
+                                    </div>
+                                </div>
+                                <div onclick="updateArchDetails('guardrails')" id="node-guardrails" class="interactive-node border border-stone-200 bg-white p-3 rounded-lg shadow-sm flex items-center gap-3">
+                                    <div class="text-2xl bg-stone-100 p-2 rounded">🛡️</div>
+                                    <div class="text-left">
+                                        <div class="text-sm font-semibold text-stone-800">Dynamic Guardrails</div>
+                                        <div class="text-xs text-stone-500">Execution Halting</div>
+                                    </div>
+                                </div>
+                                <div onclick="updateArchDetails('tracing')" id="node-tracing" class="interactive-node border border-stone-200 bg-white p-3 rounded-lg shadow-sm flex items-center gap-3">
+                                    <div class="text-2xl bg-stone-100 p-2 rounded">🔍</div>
+                                    <div class="text-left">
+                                        <div class="text-sm font-semibold text-stone-800">Agent Tracing</div>
+                                        <div class="text-xs text-stone-500">Graph Observability</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="border border-emerald-200 bg-emerald-50/50 rounded-xl p-4">
+                            <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-3">3. Foundation Models</h4>
+                            <div class="flex gap-4 justify-center">
+                                <div class="px-4 py-2 bg-white border border-stone-200 rounded text-sm font-semibold text-stone-700">Reasoning LLM</div>
+                                <div class="px-4 py-2 bg-white border border-stone-200 rounded text-sm font-semibold text-stone-700">Embedding Model</div>
+                                <div class="px-4 py-2 bg-white border border-stone-200 rounded text-sm font-semibold text-stone-700">Evaluation LLM (EvalOps)</div>
+                            </div>
+                        </div>
+
+                    </div>
+                    
+                    <div class="bg-stone-900 text-stone-100 rounded-2xl p-8 flex flex-col shadow-xl">
+                        <div class="mb-4 inline-flex items-center gap-2 text-blue-400 font-mono text-sm border border-stone-700 px-3 py-1 rounded-full bg-stone-800">
+                            <span class="w-2 h-2 rounded-full bg-blue-500"></span> Component Details
+                        </div>
+                        <h3 id="arch-title" class="text-2xl font-bold mb-4 text-white">Semantic Router</h3>
+                        <p id="arch-desc" class="text-stone-300 mb-6 leading-relaxed">
+                            The semantic router acts as the front door. Instead of routing based on simple paths, it analyzes the user's intent to determine which specialized agent (or standard prompt) should handle the request. This saves immense costs by preventing complex agents from spinning up for simple FAQ queries.
+                        </p>
+                        
+                        <div class="mt-auto border-t border-stone-700 pt-6">
+                            <h4 class="text-xs uppercase tracking-wider text-stone-500 mb-3">Key Metrics Monitored</h4>
+                            <ul id="arch-metrics" class="space-y-2 font-mono text-sm text-emerald-400">
+                                <li>> Routing Latency (ms)</li>
+                                <li>> Misclassification Rate</li>
+                                <li>> Agent Invocation Volume</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="demo" class="py-24 bg-stone-100">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-stone-900 mb-4">Interactive Demo: The Agentic Loop</h2>
+                    <p class="text-lg text-stone-600">Experience a live simulation of tracing a non-deterministic agent. Watch how the AgenticOps control plane monitors planning, tool execution, and guardrail validations in real-time.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden">
+                    <div class="bg-stone-800 px-4 py-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span class="ml-4 font-mono text-xs text-stone-400">agent-trace-viewer // prod-cluster-1</span>
+                        </div>
+                        <div class="text-xs font-mono text-stone-400">Status: <span id="sim-status" class="text-green-400">IDLE</span></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3">
+                        <div class="p-6 border-r border-stone-200 bg-stone-50">
+                            <h3 class="font-semibold text-stone-900 mb-4 text-sm uppercase tracking-wider">Simulation Controls</h3>
+                            
+                            <label class="block text-sm font-medium text-stone-700 mb-1">Agent Task</label>
+                            <select id="task-select" class="w-full border border-stone-300 rounded p-2 mb-4 text-sm focus:ring-blue-500 focus:border-blue-500 bg-white">
+                                <option value="sales">Analyze Q3 Sales & Email Summary</option>
+                                <option value="refund">Process Customer Refund Request</option>
+                                <option value="research">Research Competitor Pricing API</option>
+                            </select>
+
+                            <label class="block text-sm font-medium text-stone-700 mb-1 mt-2">Guardrail Strictness</label>
+                            <input type="range" id="guardrail-slider" min="1" max="3" value="2" class="w-full mb-2">
+                            <div class="flex justify-between text-xs text-stone-500 mb-6">
+                                <span>Permissive</span>
+                                <span>Strict</span>
+                            </div>
+
+                            <button id="btn-run" onclick="runSimulation()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition-colors flex justify-center items-center gap-2 shadow-md">
+                                <span>▶ Execute Task</span>
+                            </button>
+
+                            <div class="mt-8 pt-6 border-t border-stone-200">
+                                <div class="text-xs text-stone-500 font-mono mb-2">TELEMETRY</div>
+                                <div class="grid grid-cols-2 gap-2 text-sm">
+                                    <div class="bg-white p-2 border border-stone-200 rounded">
+                                        <div class="text-stone-500 text-xs">Cost</div>
+                                        <div class="font-bold text-stone-900" id="metric-cost">$0.00</div>
+                                    </div>
+                                    <div class="bg-white p-2 border border-stone-200 rounded">
+                                        <div class="text-stone-500 text-xs">Steps</div>
+                                        <div class="font-bold text-stone-900" id="metric-steps">0</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-span-2 p-0 bg-[#0d1117] relative">
+                            <div id="log-container" class="font-mono text-sm p-6 h-[400px] overflow-y-auto space-y-2">
+                                <div class="text-stone-500 italic">Waiting for execution trigger...</div>
+                            </div>
+                            <!-- Overlay loading -->
+                            <div id="sim-overlay" class="absolute inset-0 bg-stone-900/50 backdrop-blur-sm hidden flex items-center justify-center">
+                                <div class="bg-white rounded-lg p-4 flex items-center shadow-2xl">
+                                    <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mr-3"></div>
+                                    <span class="font-semibold text-stone-800">Agent Processing...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <footer class="bg-stone-900 py-12 text-center text-stone-400">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex justify-center items-center gap-2 mb-4">
+                    <div class="w-6 h-6 rounded bg-stone-700 text-stone-300 flex items-center justify-center font-bold text-xs">A</div>
+                    <span class="font-bold text-lg tracking-tight text-stone-200">AgenticOps</span>
+                </div>
+                <p class="text-sm">Rohith Sivapuram AgenticOps 2026 Interactive Report.</p>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // Data and State Management
+        const state = {
+            activeSection: 'hero',
+            simRunning: false,
+            archData: {
+                router: {
+                    title: "Semantic Router",
+                    desc: "The semantic router acts as the front door. Instead of routing based on simple paths, it analyzes the user's intent to determine which specialized agent (or standard prompt) should handle the request. This saves immense costs by preventing complex agents from spinning up for simple FAQ queries.",
+                    metrics: ["> Routing Latency (ms)", "> Misclassification Rate", "> Agent Invocation Volume"]
+                },
+                planner: {
+                    title: "Task Planner",
+                    desc: "The cognitive engine of the agent. Given an ambiguous objective, the Task Planner breaks it down into a Directed Acyclic Graph (DAG) of actionable steps. AgenticOps platforms trace this planning phase heavily to ensure logic hasn't derailed before execution begins.",
+                    metrics: ["> Re-planning frequency", "> Goal hallucination rate", "> Token usage per plan"]
+                },
+                multiagent: {
+                    title: "Multi-Agent Swarm",
+                    desc: "Complex architectures utilize multiple specialized agents (e.g., 'Coder Agent', 'Reviewer Agent', 'QA Agent') conversing with one another. AgenticOps monitors inter-agent communication, detects infinite loops, and resolves conversational deadlocks.",
+                    metrics: ["> Deadlock occurrences", "> Inter-agent message volume", "> Task handoff latency"]
+                },
+                toolreg: {
+                    title: "Tool Registry",
+                    desc: "A centralized catalog of APIs and functions agents can call. Critical for AgenticOps: it manages authentication, enforces rate limits per agent, handles retries gracefully, and logs every payload sent to external systems.",
+                    metrics: ["> Tool success/failure rates", "> API quota consumption", "> Execution duration per tool"]
+                },
+                memory: {
+                    title: "State & Memory",
+                    desc: "Agents require both working memory (scratchpad for current task) and long-term memory (Vector/Graph databases for past user context). Ops platforms monitor memory recall relevance and manage state pruning to prevent context window overflow.",
+                    metrics: ["> Vector DB retrieval latency", "> Context window utilization %", "> Context relevance scores"]
+                },
+                guardrails: {
+                    title: "Dynamic Guardrails",
+                    desc: "The safety net. Before an agent executes a tool (especially mutable actions like sending emails or deleting data) and before showing output to users, guardrails evaluate the payload. They halt execution if PII is detected, budgets are exceeded, or tone is inappropriate.",
+                    metrics: ["> Intercept rate", "> PII leakage attempts", "> False positive blocks"]
+                },
+                tracing: {
+                    title: "Agent Tracing",
+                    desc: "The core observability component. Replaces linear logs with hierarchical visual traces. Shows exact timestamps, inputs, outputs, and token counts for every node in the execution graph: Planner -> Tool -> Response -> Memory.",
+                    metrics: ["> Total loop duration", "> Step execution anomalies", "> Complete trace storage cost"]
+                }
+            }
+        };
+
+        // Navigation Highlight Logic
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active', 'text-blue-600');
+                link.classList.add('text-stone-500');
+                if (link.getAttribute('onclick').includes(current)) {
+                    link.classList.add('active');
+                    link.classList.remove('text-stone-500');
+                }
+            });
+        });
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Architecture Interaction Logic
+        function updateArchDetails(nodeId) {
+            // Update UI selection
+            document.querySelectorAll('.interactive-node').forEach(node => {
+                node.classList.remove('selected', 'border-blue-500', 'border-2', 'bg-blue-50');
+                node.classList.add('border-stone-200');
+                
+                // Specific reset for tool icons
+                if(node.id !== `node-${nodeId}`) {
+                    node.style.transform = 'scale(1)';
+                }
+            });
+            
+            const selectedNode = document.getElementById(`node-${nodeId}`);
+            selectedNode.classList.remove('border-stone-200');
+            selectedNode.classList.add('selected', 'border-blue-500', 'border-2', 'bg-blue-50');
+            selectedNode.style.transform = 'scale(1.02)';
+
+            // Update content with fade effect
+            const titleEl = document.getElementById('arch-title');
+            const descEl = document.getElementById('arch-desc');
+            const metricsEl = document.getElementById('arch-metrics');
+            
+            const data = state.archData[nodeId];
+            
+            [titleEl, descEl, metricsEl].forEach(el => {
+                el.classList.remove('fade-in');
+                void el.offsetWidth; // trigger reflow
+                el.classList.add('fade-in');
+            });
+
+            titleEl.textContent = data.title;
+            descEl.textContent = data.desc;
+            metricsEl.innerHTML = data.metrics.map(m => `<li>${m}</li>`).join('');
+        }
+
+        // Charts Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            // Complex Growth Line Chart
+            const ctxLine = document.getElementById('complexityChart').getContext('2d');
+            new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: ['2023 (LLMs)', '2024 (RAG)', '2025 (Basic Agents)', '2026 (Agent Swarms)'],
+                    datasets: [
+                        {
+                            label: 'Operational Complexity (Without AgenticOps)',
+                            data: [10, 25, 60, 100],
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Agent Capabilities / Value Delivered',
+                            data: [15, 30, 80, 150],
+                            borderColor: '#2563eb',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            borderDash: [5, 5],
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: "'Inter', sans-serif" } } },
+                        tooltip: { backgroundColor: 'rgba(17, 24, 39, 0.9)', titleFont: { family: "'Inter', sans-serif" }, bodyFont: { family: "'Inter', sans-serif" }, padding: 12, cornerRadius: 8 }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f3f4f6' }, title: { display: true, text: 'Index Score', font: {family: "'Inter', sans-serif"} } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Radar Chart: LLMOps vs AgenticOps
+            const ctxRadar = document.getElementById('radarChart').getContext('2d');
+            new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: ['Prompt Management', 'Tool Governance', 'Memory/State Tracking', 'Cost Analytics per Task', 'Multi-step Tracing', 'Model Fine-tuning'],
+                    datasets: [
+                        {
+                            label: 'Traditional LLMOps',
+                            data: [90, 10, 5, 20, 15, 80],
+                            backgroundColor: 'rgba(156, 163, 175, 0.2)',
+                            borderColor: '#9ca3af',
+                            pointBackgroundColor: '#9ca3af',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'AgenticOps Requirement',
+                            data: [70, 95, 90, 85, 100, 40],
+                            backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                            borderColor: '#2563eb',
+                            pointBackgroundColor: '#2563eb',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: "'Inter', sans-serif" } } }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e5e7eb' },
+                            grid: { color: '#e5e7eb' },
+                            pointLabels: { font: { size: 11, family: "'Inter', sans-serif" }, color: '#4b5563' },
+                            ticks: { display: false, min: 0, max: 100 }
+                        }
+                    }
+                }
+            });
+        });
+
+        // Interactive Demo Logic
+        const simScenarios = {
+            sales: [
+                { type: 'info', text: 'Initializing Agentic Engine (Task: Sales Forecast)...', delay: 500, cost: 0.001 },
+                { type: 'plan', text: '→ [PLANNER] Generating DAG. Steps: 1. Fetch DB, 2. Retrieve history, 3. Calculate trend.', delay: 1200, cost: 0.005 },
+                { type: 'tool_req', text: '→ [TOOL_REGISTRY] Requesting access to: SQL_Query_API', delay: 600, cost: 0 },
+                { type: 'tool_res', text: '← [TOOL_EXEC] Success. Retrieved 4,502 rows in 420ms.', delay: 1800, cost: 0.002 },
+                { type: 'mem_req', text: '→ [MEMORY] Querying VectorDB for "Previous Q3 anomalies"', delay: 800, cost: 0.001 },
+                { type: 'mem_res', text: '← [MEMORY] Found 2 contextual matches (similarity > 0.85).', delay: 1000, cost: 0.001 },
+                { type: 'reasoning', text: '→ [LLM_REASON] Synthesizing data... detecting 12% drop in EMEA region.', delay: 2000, cost: 0.015 },
+                { type: 'guard', text: '→ [GUARDRAIL] Checking final output for restricted financial terms...', delay: 700, cost: 0.002 },
+                { type: 'success', text: '✓ [COMPLETE] Output generated safely. Email draft prepared.', delay: 500, cost: 0 }
+            ],
+            refund: [
+                { type: 'info', text: 'Initializing Agentic Engine (Task: Process Refund)...', delay: 500, cost: 0.001 },
+                { type: 'plan', text: '→ [PLANNER] Generating DAG. Steps: 1. Check policy, 2. Check CRM, 3. Issue stripe API.', delay: 1000, cost: 0.004 },
+                { type: 'mem_req', text: '→ [MEMORY] Fetching return policy constraints...', delay: 600, cost: 0.001 },
+                { type: 'tool_req', text: '→ [TOOL_REGISTRY] Requesting: CRM_Get_User (user_id: 8829)', delay: 800, cost: 0 },
+                { type: 'tool_res', text: '← [TOOL_EXEC] Success. User is VIP. Purchase < 30 days.', delay: 1200, cost: 0.002 },
+                { type: 'reasoning', text: '→ [LLM_REASON] Criteria met. Proceeding to refund execution.', delay: 1500, cost: 0.008 },
+                { type: 'guard', text: '→ [GUARDRAIL] WARNING: Executing MUTABLE financial transaction.', delay: 800, cost: 0.002 },
+                { type: 'tool_req', text: '→ [TOOL_REGISTRY] Requesting: Stripe_Refund_API', delay: 500, cost: 0 },
+                { type: 'tool_res', text: '← [TOOL_EXEC] Success. Transaction ID: txn_983hf2.', delay: 1500, cost: 0.002 },
+                { type: 'success', text: '✓ [COMPLETE] Refund processed and logged in CRM.', delay: 500, cost: 0 }
+            ]
+        };
+
+        async function runSimulation() {
+            if (state.simRunning) return;
+            
+            const btn = document.getElementById('btn-run');
+            const logContainer = document.getElementById('log-container');
+            const task = document.getElementById('task-select').value;
+            const strictness = document.getElementById('guardrail-slider').value;
+            const statusBadge = document.getElementById('sim-status');
+            const overlay = document.getElementById('sim-overlay');
+            
+            state.simRunning = true;
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            overlay.classList.remove('hidden');
+            
+            logContainer.innerHTML = '';
+            statusBadge.textContent = 'EXECUTING';
+            statusBadge.className = 'text-yellow-400 font-bold blinking-cursor';
+            
+            let currentCost = 0;
+            let currentSteps = 0;
+            document.getElementById('metric-cost').textContent = '$0.000';
+            document.getElementById('metric-steps').textContent = '0';
+
+            let scenario = simScenarios[task];
+            
+            // Inject failure scenario based on strictness
+            if (task === 'research' || strictness === '3') {
+                scenario = [
+                    { type: 'info', text: 'Initializing Agentic Engine (Task: Competitor Research)...', delay: 500, cost: 0.001 },
+                    { type: 'plan', text: '→ [PLANNER] Step 1. Scrape competitor domain...', delay: 1000, cost: 0.005 },
+                    { type: 'tool_req', text: '→ [TOOL_REGISTRY] Requesting: Web_Scraper_API', delay: 600, cost: 0 },
+                    { type: 'tool_res', text: '← [TOOL_EXEC] Error 403: Forbidden. Anti-bot detected.', delay: 2000, cost: 0.002 },
+                    { type: 'reasoning', text: '→ [LLM_REASON] Scrape failed. Attempting alternative route: SERP API.', delay: 1500, cost: 0.010 },
+                    { type: 'tool_req', text: '→ [TOOL_REGISTRY] Requesting: Google_SERP_API', delay: 600, cost: 0 },
+                    { type: 'guard', text: '→ [GUARDRAIL] EVALUATION: Halt triggered. Agent entering potential infinite retry loop exceeding budget allowance.', delay: 800, cost: 0.002 },
+                    { type: 'error', text: '✖ [HALTED] Operation aborted by AgenticOps Guardrails.', delay: 500, cost: 0 }
+                ];
+            }
+
+            for (let step of scenario) {
+                await new Promise(resolve => setTimeout(resolve, step.delay));
+                
+                currentCost += step.cost;
+                currentSteps += 1;
+                document.getElementById('metric-cost').textContent = '$' + currentCost.toFixed(3);
+                document.getElementById('metric-steps').textContent = currentSteps;
+
+                const line = document.createElement('div');
+                line.className = 'fade-in py-1 border-b border-[#1f2937] last:border-0';
+                
+                // Color coding based on log type
+                let colorClass = 'text-stone-300';
+                if (step.type === 'plan' || step.type === 'reasoning') colorClass = 'text-blue-400';
+                if (step.type === 'tool_req' || step.type === 'mem_req') colorClass = 'text-purple-400';
+                if (step.type === 'tool_res' || step.type === 'mem_res') colorClass = 'text-stone-400';
+                if (step.type === 'guard') colorClass = 'text-yellow-400';
+                if (step.type === 'success') colorClass = 'text-green-400 font-bold bg-green-900/20 px-2 py-1 rounded inline-block';
+                if (step.type === 'error') colorClass = 'text-red-400 font-bold bg-red-900/20 px-2 py-1 rounded inline-block';
+
+                line.innerHTML = `<span class="text-stone-600 text-xs mr-3">[${new Date().toISOString().split('T')[1].slice(0,11)}]</span><span class="${colorClass}">${step.text}</span>`;
+                logContainer.appendChild(line);
+                logContainer.scrollTop = logContainer.scrollHeight;
+            }
+
+            // Finish simulation
+            state.simRunning = false;
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            overlay.classList.add('hidden');
+            
+            const isSuccess = scenario[scenario.length-1].type === 'success';
+            statusBadge.textContent = isSuccess ? 'COMPLETED' : 'HALTED';
+            statusBadge.className = isSuccess ? 'text-green-500 font-bold' : 'text-red-500 font-bold';
+            statusBadge.classList.remove('blinking-cursor');
+        }
+
+        // Initialize first arch view
+        updateArchDetails('router');
+
+    </script>
+</body>
+</html>
